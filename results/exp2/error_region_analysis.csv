@@ -1,0 +1,4 @@
+activation,activation_display,region_zero_mae_mean,region_zero_mae_std,region_extrema_mae_mean,region_extrema_mae_std,region_boundary_mae_mean,region_boundary_mae_std,max_error_mean,max_error_std,mean_abs_max_error_location_x,max_error_location_x_mean,max_error_location_x_std
+sigmoid,Sigmoid,0.00638773,0.00151595,0.00720575,0.00161766,0.00909136,0.00160537,0.02325892,0.00374499,3.14159265,-1.88495559,2.80992589
+tanh,Tanh,0.00428865,0.00210380,0.00457490,0.00268668,0.00555620,0.00210751,0.01318441,0.00229045,2.39062936,2.13527669,1.64251052
+relu,ReLU,0.00336497,0.00021930,0.00460722,0.00304071,0.00398293,0.00112216,0.02419273,0.01148699,1.56796606,-0.29497637,1.87781431
