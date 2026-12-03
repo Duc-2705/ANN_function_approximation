@@ -1,0 +1,38 @@
+{
+  "timestamp_utc": "2026-12-03T03:49:38.706154+00:00",
+  "git_commit": "ec2f481f5d08edab36d197854f64e8b181a945eb",
+  "device": "cpu",
+  "device_name": "cpu",
+  "versions": {
+    "python": "3.14.7",
+    "torch": "2.15.0+cu132",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.2"
+  },
+  "config": {
+    "hidden_dims": [
+      32,
+      32
+    ],
+    "activation": "tanh",
+    "n_train": 200,
+    "n_val": 50,
+    "n_test": 1000,
+    "data_seed": 2026,
+    "model_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "max_epochs": 2000,
+    "early_stopping_patience": 150,
+    "early_stopping_min_delta": 1e-06,
+    "scaler_type": "minmax_-1_1",
+    "output_dir": "results/exp4"
+  }
+}
