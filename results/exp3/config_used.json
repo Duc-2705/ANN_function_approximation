@@ -1,0 +1,27 @@
+{
+  "x_min": -3.141592653589793,
+  "x_max": 3.141592653589793,
+  "train_sizes": [
+    20,
+    50,
+    100,
+    500
+  ],
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "hidden_units": 32,
+  "learning_rate": 0.01,
+  "max_epochs": 3000,
+  "patience": 300,
+  "min_delta": 1e-09,
+  "n_validation": 400,
+  "n_test": 1000,
+  "device": "auto",
+  "output_dir": "results\\exp3",
+  "resolved_device": "cpu"
+}
