@@ -388,7 +388,9 @@ def main(argv: list[str] | None = None) -> int:
         plot_comparison(summary, figures_dir / "comparison_architectures.png")
         plot_learning_curves(histories, figures_dir / "learning_curves.png")
 
-    write_summary_report(outdir / "summary_report.md", summary, manifest)
+    # summary_report.md là bản phân tích thủ công; bản tự sinh giữ tên riêng
+    # để chạy lại không ghi đè phân tích.
+    write_summary_report(outdir / "summary_report_auto.md", summary, manifest)
 
     print("-" * 76)
     print(
