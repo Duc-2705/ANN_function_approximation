@@ -1,0 +1,96 @@
+\section{Phương pháp}
+
+\subsection{Bài toán và mô hình}
+
+Cho hàm mục tiêu $f:[a,b]\to\mathbb{R}$ và dữ liệu hữu hạn
+$\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, $y_i=f(x_i)$. Hàm xấp xỉ
+$\hat{f}_{\theta}$ được học bằng cách cực tiểu hóa sai số bình phương trung bình
+(MSE) trên tập huấn luyện:
+\begin{equation}
+  L(\theta)=\frac{1}{N}\sum_{i=1}^{N}\left(\hat{f}_{\theta}(x_i)-y_i\right)^2,
+  \label{eq:mse}
+\end{equation}
+với $\theta$ là toàn bộ trọng số và bias. Khoảng cách tổng quát hóa được đo bằng
+$\text{Gap}=\text{RMSE}_{\text{test}}-\text{RMSE}_{\text{train}}$.
+
+Mô hình là mạng truyền thẳng nhiều lớp. Với một lớp ẩn gồm $m$ neuron:
+\begin{equation}
+  \hat{f}(x)=\sum_{j=1}^{m}v_j\,\sigma\!\left(w_jx+b_j\right)+c,
+  \label{eq:mlp}
+\end{equation}
+trong đó $w_j,b_j$ là trọng số và bias của neuron ẩn thứ $j$, $v_j$ là trọng số kết
+nối với đầu ra, $c$ là bias đầu ra và $\sigma$ là hàm kích hoạt. Mạng nhiều lớp là
+hợp thành của phép biến đổi tuyến tính và hàm kích hoạt qua từng lớp. Năm kiến trúc
+của thực nghiệm 1 -- $1\times8$, $1\times32$, $1\times64$, $2\times32$, $3\times32$ --
+có lần lượt 25, 97, 193, 1153 và 2209 tham số.
+
+\subsection{Hàm kích hoạt và quá trình huấn luyện}
+
+Ba hàm kích hoạt được so sánh: sigmoid $\sigma(z)=1/(1+e^{-z})\in(0,1)$, tanh
+$\sigma(z)=(e^{z}-e^{-z})/(e^{z}+e^{-z})\in(-1,1)$ và ReLU $\sigma(z)=\max(0,z)$.
+Sigmoid và tanh bão hòa khi $|z|$ lớn, làm đạo hàm và gradient lan truyền ngược tiến
+về 0; sigmoid còn không đối xứng quanh 0 và có đạo hàm cực đại chỉ bằng $1/4$. ReLU
+không bão hòa ở nửa dương nhưng là hàm tuyến tính từng khúc, nên để xấp xỉ một hàm
+trơn cần nhiều đơn vị hoặc nhiều epoch hơn, đồng thời có thể tạo sai số dạng đỉnh nhọn
+tại các điểm gãy.
+
+Lan truyền ngược \cite{rumelhart1986} tính gradient của $L$ theo từng tham số bằng
+quy tắc chuỗi; tham số được cập nhật bằng Adam \cite{kingma2015}:
+\begin{equation}
+  m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad
+  v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2,\quad
+  \theta_t=\theta_{t-1}-\eta\,\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon},
+\end{equation}
+với $g_t$ là gradient, $\hat{m}_t,\hat{v}_t$ là các moment đã hiệu chỉnh lệch và
+$\eta$ là learning rate. Early stopping \cite{prechelt1998} theo dõi validation loss,
+dừng khi không cải thiện sau một số epoch và khôi phục trọng số tốt nhất.
+
+Đầu vào được chuẩn hóa để tránh các neuron rơi ngay vào vùng bão hòa. Bốn module
+thực nghiệm dùng ba cách khác nhau: chuẩn hóa tuyến tính theo cận miền xác định về
+$[-1,1]$ (TN1), z-score chỉ fit trên tập huấn luyện (TN2), và min-max $[-1,1]$ chỉ
+fit trên tập huấn luyện (TN4); TN3 dùng $x$ thô. Cả ba cách đều không dùng thông tin
+từ tập test. Trọng số được khởi tạo Xavier uniform, bias bằng 0.
+
+\subsection{Dữ liệu và hàm thử nghiệm}
+
+Ba hàm mục tiêu được chọn để bao phủ các mức độ khó khác nhau
+(Bảng~\ref{tab:ham-thu}). Hàm $f_1$ trơn và tuần hoàn; $f_2$ dao động nhanh, biên độ
+giảm theo $1/x$ và có đỉnh lớn tại gốc; $f_3$ liên tục nhưng không khả vi tại $x=0$.
+Tại $x=0$, giá trị $f_2$ được quy ước bằng giới hạn
+$\lim_{x\to0}\sin(5x)/x=5$ và xử lý tường minh trong mã nguồn.
+
+\begin{table}[htbp]
+\centering
+\caption{Ba hàm mục tiêu và đặc điểm}
+\label{tab:ham-thu}
+\small
+\begin{tabularx}{\textwidth}{@{}lllX@{}}
+\toprule
+Ký hiệu & Công thức & Miền & Đặc điểm \\
+\midrule
+$f_1$ & $\sin(x)$ & $[-\pi,\pi]$ & Trơn, tuần hoàn, biên độ 1 \\
+$f_2$ & $\sin(5x)/x$, $f_2(0)=5$ & $[-2\pi,2\pi]$ & Dao động nhanh, biên độ giảm, đỉnh nhọn tại 0 \\
+$f_3$ & $|x|$ & $[-2,2]$ & Liên tục, không khả vi tại $x=0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cách sinh dữ liệu thay đổi theo từng thực nghiệm và được ghi rõ trong
+Bảng~\ref{tab:setup}: TN1 và TN4 lấy mẫu ngẫu nhiên đều; TN2 lấy mẫu phân tầng có
+hai điểm biên; TN3 dùng lưới đều gồm hai đầu mút. Tập validation dùng cho early
+stopping; tập test là lưới đều độc lập, chỉ dùng để báo cáo kết quả. Với mỗi cấu
+hình, dữ liệu được sinh từ một seed cố định nên năm seed mô hình dùng chung dữ liệu.
+
+\subsection{Chỉ số đánh giá}
+
+Trên $M$ điểm test, với $e_i=f(x_i)-\hat{f}(x_i)$:
+\begin{equation}
+  \text{MAE}=\frac{1}{M}\sum_{i=1}^{M}|e_i|,\qquad
+  \text{RMSE}=\sqrt{\frac{1}{M}\sum_{i=1}^{M}e_i^{2}},\qquad
+  \text{Max Error}=\max_{1\le i\le M}|e_i|.
+\end{equation}
+MAE đo sai số trung bình; RMSE nhạy với sai số lớn; Maximum Error chỉ ra điểm xấp xỉ
+tệ nhất. Ngoài ra báo cáo dùng thời gian huấn luyện, Gap, và với TN2/TN4 là phân tích
+theo vùng: so sánh sai số trong vùng trọng tâm (gần $x=0$ với TN2; $[-1,1]$ với
+$f_2$; $[-0,2;0,2]$ với $f_3$) và phần còn lại, cùng sai số tại vùng biên. Mọi chỉ
+số được báo cáo dưới dạng trung bình và độ lệch chuẩn trên 5 seed.

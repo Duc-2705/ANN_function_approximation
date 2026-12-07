@@ -1,0 +1,219 @@
+\section{Phân tích và đánh giá kết quả}
+
+Trong các bảng dưới đây, mỗi giá trị là trung bình trên 5 seed; cột SD là độ lệch
+chuẩn của RMSE test. Các chỉ số sai số được nhân với $10^{-3}$ và làm tròn đến ba chữ
+số có nghĩa. Nhắc lại rằng mỗi thực nghiệm có thiết lập riêng (Bảng~\ref{tab:setup}),
+nên chỉ so sánh các cấu hình trong cùng một thực nghiệm.
+
+\subsection{Thực nghiệm 1: kiến trúc mạng}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả TN1 -- kiến trúc ($f_1$, tanh, $N_{\text{train}}=100$)}
+\label{tab:tn1}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{5}{c}{Sai số ($\times10^{-3}$)} & & \\
+\cmidrule(lr){3-7}
+Kiến trúc & Tham số & MAE & RMSE & SD & Max Error & Gap & Thời gian (s) & Best epoch \\
+\midrule
+$1\times8$     & 25   & 15,55 & 18,90 & 5,50  & 62,33 & 3,01  & 9,2  & 1972 \\
+$1\times32$    & 97   & 4,83  & 5,70  & 2,40  & 13,80 & 0,717 & 9,5  & 1954 \\
+$1\times64$    & 193  & 4,23  & 4,97  & 1,56  & 10,33 & 0,505 & 10,6 & 1894 \\
+$2\times32$    & 1153 & 8,99  & 12,31 & 2,77  & 51,67 & 2,27  & 8,9  & 1207 \\
+$3\times32$    & 2209 & 11,15 & 14,92 & 3,62  & 57,50 & 2,87  & 6,6  & 692 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/exp1_metrics.png}
+\caption{MAE, RMSE và Maximum Error của năm kiến trúc (TN1); thanh sai số là độ lệch
+chuẩn trên 5 seed.}
+\label{fig:tn1}
+\end{figure}
+
+RMSE giảm từ $18{,}90\cdot10^{-3}$ ($1\times8$) xuống $5{,}70\cdot10^{-3}$
+($1\times32$) và đạt nhỏ nhất $4{,}97\cdot10^{-3}$ ở $1\times64$, tức cải thiện khoảng
+3,8 lần so với mạng 8 neuron và 1,15 lần so với mạng 32 neuron. Mạng $1\times8$ có SD
+$5{,}50\cdot10^{-3}$, gần 29\% giá trị trung bình, cho thấy khi năng lực biểu diễn
+không đủ, kết quả phụ thuộc mạnh vào khởi tạo. Hai mạng hẹp chạy hết 2000 epoch với
+best epoch trung bình 1972 và 1954, tức vẫn đang cải thiện chậm khi chạm giới hạn
+epoch; khoảng cách giữa $1\times32$ và $1\times64$ vì thế có thể còn lớn hơn nếu huấn
+luyện lâu hơn.
+
+Tăng độ sâu không đem lại lợi ích tương ứng. Mạng $2\times32$ có 1153 tham số, gần 6
+lần mạng $1\times64$, nhưng RMSE lớn hơn 2,5 lần ($12{,}31\cdot10^{-3}$); mạng
+$3\times32$ có 2209 tham số nhưng RMSE lớn hơn 3,0 lần ($14{,}92\cdot10^{-3}$). Cả
+hai dừng sớm (tổng 1407 và 892 epoch; best epoch 1207 và 692) và có Gap lớn hơn hẳn ($2{,}27$ và
+$2{,}87\cdot10^{-3}$ so với $0{,}505\cdot10^{-3}$ của $1\times64$), cho thấy mạng sâu
+khó tối ưu hơn trong cùng ngân sách epoch dù sai số huấn luyện nhỏ. Maximum Error
+cũng cao hơn rõ rệt ($51{,}7$ và $57{,}5\cdot10^{-3}$ so với $10{,}3\cdot10^{-3}$).
+Thời gian huấn luyện không tỉ lệ với số tham số do early stopping: các mạng hẹp chạy
+đủ 2000 epoch (9,2--10,6 giây), các mạng sâu dừng sớm nên chỉ mất 6,6--8,9 giây.
+\textbf{Trả lời RQ1:} với hàm một biến trơn, tăng độ rộng có hiệu quả đến một ngưỡng
+(64 neuron), còn tăng độ sâu không cải thiện và số tham số không phải thước đo trực
+tiếp của chất lượng.
+
+\subsection{Thực nghiệm 2: hàm kích hoạt}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả TN2 -- hàm kích hoạt ($1\times32$, $f_1$, $N_{\text{train}}=100$)}
+\label{tab:tn2}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Sai số ($\times10^{-3}$)} & & & \\
+\cmidrule(lr){3-6}
+Kích hoạt & MAE & RMSE & SD & Max Error & Gap & CV & Thời gian (s) & Best epoch \\
+\midrule
+Sigmoid & 7,55 & 8,72 & 1,36 & 23,26 & $-0{,}439$ & 0,156 & 6,3  & 2976 \\
+Tanh    & 4,79 & 5,58 & 2,56 & 13,18 & $-0{,}137$ & 0,458 & 13,0 & 2937 \\
+ReLU    & 4,18 & 5,78 & 2,60 & 24,19 & $0{,}055$  & 0,449 & 2,7  & 857 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/exp2_metrics.png}
+\caption{MAE, RMSE và Maximum Error của ba hàm kích hoạt (TN2); thanh sai số là độ
+lệch chuẩn trên 5 seed.}
+\label{fig:tn2}
+\end{figure}
+
+Tanh có RMSE thấp nhất ($5{,}58\cdot10^{-3}$) và Maximum Error nhỏ nhất
+($13{,}18\cdot10^{-3}$). So với tanh, sigmoid có RMSE lớn hơn 1,56 lần và Max Error
+lớn hơn 1,76 lần; ReLU có RMSE gần tương đương (lớn hơn 1,04 lần) nhưng Max Error lớn
+hơn 1,84 lần. ReLU đạt MAE thấp nhất ($4{,}18\cdot10^{-3}$) và hội tụ nhanh nhất
+(best epoch trung bình 857, thời gian 2,7 giây so với khoảng 2937--2976 epoch và
+6,3--13,0 giây của tanh/sigmoid), nhưng độ lệch chuẩn của Max Error lên tới
+$11{,}49\cdot10^{-3}$, gấp khoảng 5 lần tanh ($2{,}29\cdot10^{-3}$), do đường xấp xỉ
+tuyến tính từng khúc tạo các đỉnh sai số cục bộ.
+
+Sigmoid có hệ số biến thiên RMSE thấp nhất (CV $=0{,}156$), tức ổn định nhất qua các
+seed, nhưng hội tụ chậm và bị bão hòa ở hai biên: phân tích theo vùng cho thấy MAE
+vùng biên của sigmoid là $9{,}09\cdot10^{-3}$, cao hơn tanh
+($5{,}56\cdot10^{-3}$) và ReLU ($3{,}98\cdot10^{-3}$); Max Error của sigmoid luôn rơi
+vào $x=\pm\pi$. Tanh cân bằng nhất giữa ba vùng (MAE $4{,}29$, $4{,}58$ và
+$5{,}56\cdot10^{-3}$ tương ứng gần gốc, vùng cực trị và vùng biên). ReLU rất tốt ở
+vùng gần tuyến tính quanh gốc (MAE $3{,}37\cdot10^{-3}$) nhưng kém ổn định ở vùng
+cong. \textbf{Trả lời RQ2:} tanh cho độ chính xác tổng thể và sai số cực đại tốt
+nhất; ReLU nhanh và tốt ở vùng gần tuyến tính nhưng Max Error kém ổn định; sigmoid
+ổn định nhưng chậm và sai số biên lớn.
+
+\subsection{Thực nghiệm 3: số lượng điểm huấn luyện}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả TN3 -- số điểm huấn luyện ($1\times32$, tanh, $f_1$)}
+\label{tab:tn3}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{Sai số ($\times10^{-3}$)} & & \\
+\cmidrule(lr){2-6}
+$N_{\text{train}}$ & MAE & RMSE & SD & Max Error & Gap & Thời gian (s) & Best epoch \\
+\midrule
+20  & 2,19 & 2,51 & 0,94 & 4,47 & $-0{,}0148$ & 3,0 & 2927 \\
+50  & 2,26 & 2,54 & 0,63 & 5,27 & $-0{,}0616$ & 3,1 & 2940 \\
+100 & 2,32 & 2,62 & 0,42 & 6,25 & $-0{,}0397$ & 4,9 & 2951 \\
+500 & 2,10 & 2,41 & 0,61 & 6,47 & $-0{,}0053$ & 3,5 & 2832 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/exp3_metrics.png}
+\caption{MAE, RMSE và Maximum Error theo số điểm huấn luyện (TN3); trục hoành theo
+thang log.}
+\label{fig:tn3}
+\end{figure}
+
+RMSE lần lượt là $2{,}51$, $2{,}54$, $2{,}62$ và $2{,}41\cdot10^{-3}$ với $N=20$,
+50, 100 và 500. Chênh lệch lớn nhất chỉ khoảng 8,8\%, nhỏ hơn hoặc tương đương độ
+lệch chuẩn giữa các seed ($0{,}42$--$0{,}94\cdot10^{-3}$), nên chưa thể kết luận
+tăng dữ liệu cải thiện RMSE một cách hệ thống. MAE và RMSE tốt nhất ở $N=500$, nhưng
+Maximum Error lại tăng từ $4{,}47\cdot10^{-3}$ ($N=20$) lên $6{,}47\cdot10^{-3}$
+($N=500$), tức tăng khoảng 45\%. Gap gần 0 ở mọi cấu hình (từ $-0{,}062$ đến
+$-0{,}005\cdot10^{-3}$), cho thấy mô hình không quá khớp; best epoch đều trên 2800 và
+thời gian 3,0--4,9 giây.
+
+Kết quả này không xác nhận giả thuyết ``càng nhiều dữ liệu càng tốt'' ở quy mô khảo
+sát. Có ba lý do: hàm $f_1$ rất trơn và mạng $1\times32$ đã đủ năng lực; các điểm
+train của TN3 là lưới đều có hai đầu mút nên 20 điểm đã phủ khá đều miền; và các
+cấu hình khác nhau được huấn luyện tới gần 3000 epoch, đủ để hội tụ. Việc tăng số
+điểm chủ yếu thay đổi đường tối ưu cục bộ, không làm giảm đáng kể sai số trung bình,
+thậm chí có thể làm xấu Maximum Error. \textbf{Trả lời RQ3 (dữ liệu):} với hàm trơn
+và mạng đủ năng lực, số điểm huấn luyện chỉ ảnh hưởng yếu; khác biệt giữa các $N$ nhỏ
+hơn phương sai do khởi tạo.
+
+\subsection{Thực nghiệm 4: đặc điểm hàm}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả TN4 -- dạng hàm ($2\times32$, tanh, $N_{\text{train}}=200$)}
+\label{tab:tn4}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{Sai số ($\times10^{-3}$)} & & & \\
+\cmidrule(lr){2-6}
+Hàm & MAE & RMSE & SD & Max Error & Gap & Focus/Outside & Thời gian (s) & Best epoch \\
+\midrule
+$f_1=\sin(x)$    & 2,18   & 2,65   & 1,70  & 9,99   & 0,237  & 0,62  & 7,9 & 1378 \\
+$f_2=\sin(5x)/x$ & 118,84 & 156,85 & 13,02 & 439,10 & $-0{,}541$ & 0,155 & 9,5 & 1661 \\
+$f_3=|x|$        & 5,13   & 7,20   & 0,83  & 37,18  & $-0{,}056$ & 3,97  & 8,3 & 1542 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/exp4_metrics.png}
+\caption{MAE, RMSE và Maximum Error của ba dạng hàm (TN4), trục tung theo thang log.}
+\label{fig:tn4}
+\end{figure}
+
+Cùng một cấu hình, chất lượng xấp xỉ khác nhau rất lớn. Với $f_1$, RMSE là
+$2{,}65\cdot10^{-3}$ và Maximum Error $9{,}99\cdot10^{-3}$; sai số lớn nhất xuất hiện
+ở hai biên $x=\pm\pi$ (vị trí trung bình $|x_{\max}|=3{,}10$), nơi mạng chỉ có dữ
+liệu một phía. Với $f_3$, RMSE tăng lên $7{,}20\cdot10^{-3}$ (2,72 lần $f_1$) nhưng
+sai số không phân bố đều: tỉ lệ MAE trong $[-0{,}2;0{,}2]$ so với ngoài vùng là
+3,97, và sai số lớn nhất nằm tại $x\approx0{,}002$ -- đúng điểm gấp khúc
+(Hình~\ref{fig:f3}). Đây là biểu hiện của thiên lệch phổ \cite{rahaman2019}: mạng với
+hàm kích hoạt trơn học các thành phần tần số thấp trước, còn thành phần tần số cao
+cần thiết cho điểm không khả vi hội tụ chậm.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{exp4/figures/f2_sinc_fit_and_error.png}
+\caption{Trường hợp $f_2=\sin(5x)/x$ (seed 42): đỉnh trung tâm được khớp tốt nhưng
+các dao động hai bên bị san phẳng một phần; sai số lớn nhất ở vùng $x\approx\pm2{,}8$.}
+\label{fig:f2}
+\end{figure}
+
+Trường hợp khó nhất là $f_2$: RMSE $156{,}85\cdot10^{-3}$, gấp khoảng 59 lần $f_1$;
+Maximum Error $439{,}10\cdot10^{-3}$ và MAE $118{,}84\cdot10^{-3}$. Tỉ lệ
+focus/outside chỉ 0,155: sai số trong $[-1,1]$ quanh đỉnh trung tâm nhỏ hơn nhiều so
+với hai bên, trong khi MAE vùng biên lên tới $120{,}4\cdot10^{-3}$. Năm seed đều cho
+kết quả tương tự (SD $13{,}02\cdot10^{-3}$), cho thấy đây là giới hạn hệ thống của
+mô hình chứ không phải dao động ngẫu nhiên. Nguyên nhân gồm: (i) khoảng 10 chu kỳ
+trên miền, đòi hỏi tần số biểu diễn cao; (ii) biên độ giảm theo $1/x$ tạo hai vùng
+có thang độ rất khác nhau; (iii) đỉnh nhọn giá trị 5 tại $x=0$ chi phối MSE, khiến
+mạng ưu tiên vùng trung tâm và bỏ qua các dao động biên độ nhỏ
+(Hình~\ref{fig:f2}). \textbf{Trả lời RQ3 (dạng hàm):} đặc điểm hàm là yếu tố chi phối
+mạnh nhất; $f_2$ khó hơn $f_1$ khoảng 59 lần, còn $f_3$ có RMSE toàn miền nhỏ nhưng
+sai số tập trung cục bộ tại điểm gấp khúc.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{exp4/figures/f3_abs_fit_and_error.png}
+\caption{Trường hợp $f_3=|x|$ (seed 42): sai số tập trung thành đỉnh hẹp tại điểm gấp
+khúc $x=0$, trong khi phần còn lại của miền có sai số nhỏ.}
+\label{fig:f3}
+\end{figure}

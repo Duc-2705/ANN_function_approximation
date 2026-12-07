@@ -1,0 +1,51 @@
+\section{Cấu trúc mã nguồn và cách chạy lại}
+\label{app:chay-lai}
+
+\begin{lstlisting}[style=shell,language=bash]
+exp1/   kien truc mang (1x8, 1x32, 1x64, 2x32, 3x32)
+exp2/   ham kich hoat (sigmoid, tanh, relu)
+exp3/   so diem huan luyen (20, 50, 100, 500)
+exp4/   dac diem ham (f1 sin, f2 sinc, f3 abs)
+notebooks/  bon notebook Google Colab
+tests/      test_exp1.py ... test_exp4.py
+results/    exp1/ ... exp4/ (CSV, manifest, hinh)
+report/     main.tex, sections/, figures/, main.pdf
+\end{lstlisting}
+
+Cài đặt và chạy lại:
+
+\begin{lstlisting}[style=shell,language=bash]
+pip install -r requirements.txt
+python -m pytest tests/
+python exp1/run_exp1.py --outdir results/exp1
+python -m exp2.run_exp2 --results-dir results/exp2
+python -m exp3.run_exp3
+python -m exp4.run_exp4 --output-dir results/exp4 --device auto
+\end{lstlisting}
+
+Mỗi thư mục kết quả chứa bảng kết quả theo từng seed, bảng tổng hợp và một manifest
+cấu hình ghi lại seed, phiên bản thư viện và thiết bị.
+
+\section{Môi trường chạy từng thực nghiệm}
+\label{app:moi-truong}
+
+\begin{table}[H]
+\centering
+\caption{Phiên bản thư viện ghi trong manifest của từng thực nghiệm (tất cả chạy CPU)}
+\label{tab:moi-truong}
+\footnotesize
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+TN & Python & PyTorch & NumPy & pandas & Ghi chú \\
+\midrule
+1 & 3.11.9 & 2.15.0+cpu & 2.4.6 & 3.1.1 & Matplotlib 3.11.2 \\
+2 & 3.14.0 & 2.15.0+cpu & 2.5.5 & 3.1.1 & z-score tự cài đặt \\
+3 & 3.14.3 & 2.15.0+cpu & 2.5.5 & 3.1.2 & không chuẩn hóa input \\
+4 & 3.14.7 & 2.15.0+cu132 & 2.5.5 & 3.1.2 & scikit-learn 1.9.1, chạy CPU \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Các phiên bản Python khác nhau phản ánh việc bốn thành viên triển khai độc lập; PyTorch
+2.15.0 là phiên bản dùng chung. Kết quả trong báo cáo lấy từ các lần chạy đã lưu trong
+\texttt{results/}, không chạy lại khi biên dịch báo cáo.

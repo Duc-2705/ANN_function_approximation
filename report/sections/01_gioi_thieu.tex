@@ -1,0 +1,51 @@
+\section{Giới thiệu}
+
+Trong nhiều bài toán khoa học và kỹ thuật, hàm cần khảo sát chỉ được biết qua một
+tập hữu hạn điểm đo $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$ với $y_i=f(x_i)$. Mục tiêu
+là xây dựng hàm xấp xỉ $\hat{f}$ sao cho $\hat{f}(x)\approx f(x)$ trên toàn miền xác
+định, kể cả tại các điểm không có trong dữ liệu. Đây là yêu cầu về khả năng tổng quát
+hóa, khác với việc chỉ khớp tập huấn luyện.
+
+Các phương pháp nội suy và xấp xỉ truyền thống như đa thức Lagrange, spline hay bình
+phương tối thiểu đa thức có cơ sở lý thuyết chặt chẽ nhưng phải chọn trước dạng biểu
+diễn và có thể dao động hoặc kém chính xác khi hàm có đặc điểm cục bộ phức tạp. Mạng
+neuron nhân tạo (ANN) học trực tiếp ánh xạ đầu vào--đầu ra từ dữ liệu thông qua tối
+ưu hóa trọng số \cite{haykin2009,goodfellow2016}. Định lý xấp xỉ phổ quát bảo đảm
+rằng mạng truyền thẳng với đủ neuron ẩn có thể xấp xỉ hàm liên tục bất kỳ trên tập
+compact \cite{cybenko1989,hornik1991}, nhưng chỉ khẳng định sự tồn tại của bộ trọng
+số, không cho biết cần bao nhiêu dữ liệu, kiến trúc hay hàm kích hoạt nào, và liệu
+quá trình huấn luyện có tìm được bộ trọng số đó hay không. Vì vậy, khảo sát thực
+nghiệm có kiểm soát là cần thiết.
+
+Báo cáo trình bày bốn thực nghiệm được nhóm triển khai độc lập nhưng dùng chung một
+khung phương pháp: (i) ảnh hưởng của kiến trúc mạng; (ii) ảnh hưởng của hàm kích
+hoạt; (iii) ảnh hưởng của số điểm huấn luyện; (iv) ảnh hưởng của đặc điểm hàm mục
+tiêu. Tổng cộng có 75 lượt huấn luyện (25 + 15 + 20 + 15) trên ba hàm
+$\sin(x)$, $\sin(5x)/x$ và $|x|$, tất cả chạy trên CPU với mạng quy mô nhỏ (tối đa
+2209 tham số). Dữ liệu được sinh trực tiếp từ các hàm đã biết, không dùng bộ dữ liệu
+ngoài.
+
+Đóng góp chính gồm: (i) bốn bộ thực nghiệm có thể tái lập, mỗi bộ ghi lại cấu hình,
+seed, phiên bản thư viện và kết quả từng lượt chạy; (ii) so sánh định lượng các yếu
+tố kiến trúc, hàm kích hoạt, dữ liệu và dạng hàm; (iii) phân tích cả trường hợp hoạt
+động tốt và trường hợp kém, bao gồm sai số cục bộ tại điểm gấp khúc và vùng biên.
+
+\section{Câu hỏi nghiên cứu và mục tiêu}
+
+Ba câu hỏi nghiên cứu được đặt ra:
+
+\begin{itemize}
+  \item \textbf{RQ1 -- Kiến trúc:} số lớp ẩn và số neuron mỗi lớp ảnh hưởng thế nào
+        đến sai số xấp xỉ?
+  \item \textbf{RQ2 -- Hàm kích hoạt:} Sigmoid, Tanh và ReLU khác nhau thế nào về độ
+        chính xác, tốc độ hội tụ và độ ổn định?
+  \item \textbf{RQ3 -- Dữ liệu và dạng hàm:} số điểm huấn luyện và đặc điểm của hàm
+        ảnh hưởng thế nào đến khả năng tổng quát hóa?
+\end{itemize}
+
+Mục tiêu cụ thể: (i) xây dựng mô hình MLP cho xấp xỉ hàm một biến trên cơ sở lan
+truyền thuận, lan truyền ngược và Adam; (ii) khảo sát ảnh hưởng của kiến trúc, hàm
+kích hoạt và số điểm dữ liệu; (iii) đánh giá khả năng tổng quát hóa trên ba dạng hàm
+và xác định trường hợp hoạt động tốt, khó khăn hoặc không ổn định. Bốn thực nghiệm
+tương ứng được thiết kế theo nguyên tắc mỗi lần chỉ thay đổi một yếu tố, với 5 seed
+cho mỗi cấu hình.
