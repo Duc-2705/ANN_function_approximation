@@ -26,7 +26,6 @@ import pandas as pd
 import torch
 
 from exp1.config import (
-    ARCHITECTURES,
     DataConfig,
     ExperimentConfig,
     ModelConfig,
@@ -41,26 +40,39 @@ from exp1.model import build_model, count_parameters
 from exp1.train import predict, seed_everything, train_model
 from exp1.visualize import plot_comparison, plot_fit_and_error, plot_learning_curves
 
+# Giá trị mặc định lấy từ dataclass cấu hình để tránh lặp lại hard-code.
+_DEFAULT_DATA = DataConfig()
+_DEFAULT_TRAIN = TrainConfig()
+_DEFAULT_EXPERIMENT = ExperimentConfig()
+QUICK_N_SEEDS = 2
+QUICK_MAX_EPOCHS = 300
+QUICK_PATIENCE = 50
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Thực nghiệm 1: ảnh hưởng của kiến trúc mạng tới sai số xấp xỉ."
     )
     parser.add_argument("--seeds", nargs="+", type=int, default=None)
-    parser.add_argument("--epochs", type=int, default=2000)
-    parser.add_argument("--patience", type=int, default=200)
-    parser.add_argument("--lr", type=float, default=5e-3)
-    parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--n-train", type=int, default=100)
-    parser.add_argument("--data-seed", type=int, default=12345)
-    parser.add_argument("--sampling", default="random", choices=["random", "grid"])
+    parser.add_argument("--epochs", type=int, default=_DEFAULT_TRAIN.max_epochs)
+    parser.add_argument("--patience", type=int, default=_DEFAULT_TRAIN.patience)
+    parser.add_argument("--lr", type=float, default=_DEFAULT_TRAIN.learning_rate)
+    parser.add_argument("--batch-size", type=int, default=_DEFAULT_TRAIN.batch_size)
+    parser.add_argument("--n-train", type=int, default=_DEFAULT_DATA.n_train)
+    parser.add_argument("--data-seed", type=int, default=_DEFAULT_DATA.data_seed)
+    parser.add_argument(
+        "--sampling", default=_DEFAULT_DATA.sampling, choices=["random", "grid"]
+    )
     parser.add_argument("--outdir", default=str(RESULTS_DIR))
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="Chạy nhanh để kiểm tra pipeline (2 seed, 300 epoch).",
+        help=(
+            f"Chạy nhanh để kiểm tra pipeline "
+            f"({QUICK_N_SEEDS} seed, {QUICK_MAX_EPOCHS} epoch)."
+        ),
     )
     return parser.parse_args(argv)
 
@@ -204,15 +216,27 @@ def write_summary_report(
         f"- RMSE tốt nhất: **{best}** ({rmse[best]:.3e}).",
         f"- RMSE kém nhất: **{worst}** ({rmse[worst]:.3e}), lớn hơn {ratio:.1f} lần.",
     ]
-    width_keys = ["1x8", "1x32", "1x64"]
-    if all(key in rmse for key in width_keys):
+    # Suy ra các nhóm kiến trúc từ manifest thay vì gắn cứng nhãn.
+    arch_config = manifest.get("config", {}).get("architectures", [])
+    single_layer = sorted(
+        (a[0], arch_label(tuple(a))) for a in arch_config if len(a) == 1
+    )
+    width_keys = [label for _, label in single_layer if label in rmse]
+    multi_layer = [
+        arch_label(tuple(a)) for a in arch_config if len(a) > 1
+    ]
+    widest_single = width_keys[-1] if width_keys else None
+    depth_keys = ([widest_single] if widest_single in rmse else []) + [
+        label for label in multi_layer if label in rmse
+    ]
+
+    if len(width_keys) > 1:
         lines.append(
             "- Xu hướng theo độ rộng: "
             + " → ".join(f"{key}: {rmse[key]:.3e}" for key in width_keys)
             + "."
         )
-    depth_keys = ["1x64", "2x32", "3x32"]
-    if all(key in rmse for key in depth_keys):
+    if len(depth_keys) > 1:
         lines.append(
             "- So sánh độ sâu: "
             + "; ".join(f"{key}: {rmse[key]:.3e}" for key in depth_keys)
@@ -228,7 +252,8 @@ def write_summary_report(
         "## Cách chạy lại",
         "",
         "```bash",
-        "python exp1/run_exp1.py --outdir results/exp1",
+        f"python exp1/run_exp1.py --outdir "
+        f"{Path(manifest.get('cli', {}).get('outdir', RESULTS_DIR)).as_posix()}",
         "```",
         "",
     ]
@@ -239,10 +264,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     seeds = args.seeds
     if seeds is None:
-        seeds = [0, 1] if args.quick else [0, 1, 2, 3, 4]
+        seeds = list(_DEFAULT_EXPERIMENT.seeds)
+        if args.quick:
+            seeds = seeds[:QUICK_N_SEEDS]
     if args.quick:
-        args.epochs = min(args.epochs, 300)
-        args.patience = min(args.patience, 50)
+        args.epochs = min(args.epochs, QUICK_MAX_EPOCHS)
+        args.patience = min(args.patience, QUICK_PATIENCE)
 
     exp_cfg = ExperimentConfig(
         seeds=tuple(seeds),
@@ -270,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 76)
     print(f"Thực nghiệm 1 | hàm {FUNCTION.formula} | seed: {seeds}")
     print(
-        f"Kiến trúc: {', '.join(arch_label(a) for a in ARCHITECTURES)} | "
+        f"Kiến trúc: {', '.join(arch_label(a) for a in exp_cfg.architectures)} | "
         f"{exp_cfg.model.activation} · Xavier | lr={exp_cfg.train.learning_rate} "
         f"batch={exp_cfg.train.batch_size} max_epochs={exp_cfg.train.max_epochs} "
         f"patience={exp_cfg.train.patience}"
@@ -361,7 +388,9 @@ def main(argv: list[str] | None = None) -> int:
         plot_comparison(summary, figures_dir / "comparison_architectures.png")
         plot_learning_curves(histories, figures_dir / "learning_curves.png")
 
-    write_summary_report(outdir / "summary_report.md", summary, manifest)
+    # summary_report.md là bản phân tích thủ công; bản tự sinh giữ tên riêng
+    # để chạy lại không ghi đè phân tích.
+    write_summary_report(outdir / "summary_report_auto.md", summary, manifest)
 
     print("-" * 76)
     print(
