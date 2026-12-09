@@ -94,9 +94,10 @@ bằng mạng neuron nhân tạo (ANN)}\\[4pt]
 {\small
 \noindent\textbf{Tóm tắt.} Báo cáo trình bày bốn thực nghiệm khảo sát khả năng xấp xỉ
 hàm một biến của mạng MLP, tổng cộng 75 lượt huấn luyện trên CPU: ảnh hưởng của kiến
-trúc, hàm kích hoạt, số điểm huấn luyện và đặc điểm hàm mục tiêu. Kết quả cho thấy
-mạng $1\times64$ đạt RMSE $4{,}97\cdot10^{-3}$ trên $\sin(x)$ (tốt hơn mạng 8 neuron
-3,8 lần); tanh có RMSE và Maximum Error tốt nhất, ReLU hội tụ nhanh nhất nhưng sai số
+trúc, activation function, số điểm huấn luyện và đặc điểm hàm mục tiêu. Kết quả cho
+thấy mạng $1\times64$ đạt RMSE $4{,}97\cdot10^{-3}$ trên $\sin(x)$ (tốt hơn mạng 8
+neuron 3,8 lần); tanh có RMSE và Maximum Error tốt nhất, ReLU có convergence nhanh
+nhất nhưng sai số
 cực đại kém ổn định; số điểm huấn luyện ít ảnh hưởng đến RMSE của hàm trơn; và
 $\sin(5x)/x$ khó hơn $\sin(x)$ khoảng 59 lần, còn $|x|$ tập trung sai số tại điểm gấp
 khúc (tỉ lệ gần gốc/ngoài gốc bằng 3,97).

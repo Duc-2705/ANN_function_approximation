@@ -10,7 +10,7 @@ $\hat{f}_{\theta}$ được học bằng cách cực tiểu hóa sai số bình 
   L(\theta)=\frac{1}{N}\sum_{i=1}^{N}\left(\hat{f}_{\theta}(x_i)-y_i\right)^2,
   \label{eq:mse}
 \end{equation}
-với $\theta$ là toàn bộ trọng số và bias. Khoảng cách tổng quát hóa được đo bằng
+với $\theta$ là toàn bộ trọng số và bias. Generalization gap được đo bằng
 $\text{Gap}=\text{RMSE}_{\text{test}}-\text{RMSE}_{\text{train}}$.
 
 Mô hình là mạng truyền thẳng nhiều lớp. Với một lớp ẩn gồm $m$ neuron:
@@ -19,22 +19,25 @@ Mô hình là mạng truyền thẳng nhiều lớp. Với một lớp ẩn gồ
   \label{eq:mlp}
 \end{equation}
 trong đó $w_j,b_j$ là trọng số và bias của neuron ẩn thứ $j$, $v_j$ là trọng số kết
-nối với đầu ra, $c$ là bias đầu ra và $\sigma$ là hàm kích hoạt. Mạng nhiều lớp là
-hợp thành của phép biến đổi tuyến tính và hàm kích hoạt qua từng lớp. Năm kiến trúc
+nối với đầu ra, $c$ là bias đầu ra và $\sigma$ là activation function.
+Mạng nhiều lớp là hợp thành của phép biến đổi tuyến tính và activation function qua
+từng lớp. Năm kiến trúc
 của thực nghiệm 1 -- $1\times8$, $1\times32$, $1\times64$, $2\times32$, $3\times32$ --
 có lần lượt 25, 97, 193, 1153 và 2209 tham số.
 
-\subsection{Hàm kích hoạt và quá trình huấn luyện}
+\subsection{Activation function và quá trình huấn luyện}
 
-Ba hàm kích hoạt được so sánh: sigmoid $\sigma(z)=1/(1+e^{-z})\in(0,1)$, tanh
+Ba activation function được so sánh: sigmoid $\sigma(z)=1/(1+e^{-z})\in(0,1)$, tanh
 $\sigma(z)=(e^{z}-e^{-z})/(e^{z}+e^{-z})\in(-1,1)$ và ReLU $\sigma(z)=\max(0,z)$.
-Sigmoid và tanh bão hòa khi $|z|$ lớn, làm đạo hàm và gradient lan truyền ngược tiến
-về 0; sigmoid còn không đối xứng quanh 0 và có đạo hàm cực đại chỉ bằng $1/4$. ReLU
-không bão hòa ở nửa dương nhưng là hàm tuyến tính từng khúc, nên để xấp xỉ một hàm
+Sigmoid và tanh bị saturation khi $|z|$ lớn, làm đạo hàm và gradient trong
+backpropagation tiến về 0; sigmoid còn không đối xứng quanh 0 và có đạo hàm cực đại
+chỉ bằng $1/4$. ReLU không bị saturation ở nửa dương nhưng là hàm tuyến tính từng
+khúc, nên để xấp xỉ một hàm
 trơn cần nhiều đơn vị hoặc nhiều epoch hơn, đồng thời có thể tạo sai số dạng đỉnh nhọn
 tại các điểm gãy.
 
-Lan truyền ngược \cite{rumelhart1986} tính gradient của $L$ theo từng tham số bằng
+Backpropagation \cite{rumelhart1986} tính gradient của $L$ theo
+từng tham số bằng
 quy tắc chuỗi; tham số được cập nhật bằng Adam \cite{kingma2015}:
 \begin{equation}
   m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad
@@ -45,11 +48,12 @@ với $g_t$ là gradient, $\hat{m}_t,\hat{v}_t$ là các moment đã hiệu ch�
 $\eta$ là learning rate. Early stopping \cite{prechelt1998} theo dõi validation loss,
 dừng khi không cải thiện sau một số epoch và khôi phục trọng số tốt nhất.
 
-Đầu vào được chuẩn hóa để tránh các neuron rơi ngay vào vùng bão hòa. Bốn module
-thực nghiệm dùng ba cách khác nhau: chuẩn hóa tuyến tính theo cận miền xác định về
-$[-1,1]$ (TN1), z-score chỉ fit trên tập huấn luyện (TN2), và min-max $[-1,1]$ chỉ
-fit trên tập huấn luyện (TN4); TN3 dùng $x$ thô. Cả ba cách đều không dùng thông tin
-từ tập test. Trọng số được khởi tạo Xavier uniform, bias bằng 0.
+Đầu vào được normalization để tránh các neuron rơi ngay vào vùng
+saturation. Bốn module thực nghiệm dùng ba cách khác nhau: normalization tuyến tính
+theo cận miền xác định về $[-1,1]$ (TN1), z-score chỉ fit trên tập huấn luyện (TN2),
+và min-max $[-1,1]$ chỉ fit trên tập huấn luyện (TN4); TN3 dùng $x$ thô. Cả ba cách
+đều không dùng thông tin từ tập test. Trọng số được initialization Xavier
+uniform, bias bằng 0.
 
 \subsection{Dữ liệu và hàm thử nghiệm}
 

@@ -12,7 +12,7 @@ tổng hợp, hình vẽ và \texttt{run\_manifest.json} chứa cấu hình, see
 viện và thiết bị.
 
 Các thư viện chính: Python 3.11--3.14, PyTorch 2.15.0, NumPy 2.4--2.5, pandas 3.1,
-Matplotlib 3.11; scikit-learn 1.9 được dùng cho chuẩn hóa MinMax trong TN4. Toàn bộ
+Matplotlib 3.11; scikit-learn 1.9 được dùng cho MinMax normalization trong TN4. Toàn bộ
 kết quả trong báo cáo được chạy trên CPU; thời gian huấn luyện chỉ nên so sánh tương
 đối trong cùng một thực nghiệm.
 
@@ -33,7 +33,7 @@ TN & Yếu tố thay đổi & Các giá trị & Cấu hình cố định \\
 \midrule
 1 & Kiến trúc & $1\times8$, $1\times32$, $1\times64$, $2\times32$, $3\times32$
   & $f_1$; tanh; $N_{\text{train}}=100$; seed 0--4 \\
-2 & Hàm kích hoạt & Sigmoid, Tanh, ReLU
+2 & Activation function & Sigmoid, Tanh, ReLU
   & $f_1$; $1\times32$; $N_{\text{train}}=100$; seed 42, 100, 2026, 777, 999 \\
 3 & Số điểm huấn luyện & 20, 50, 100, 500
   & $f_1$; $1\times32$; tanh; seed 11, 22, 33, 44, 55 \\
@@ -50,11 +50,11 @@ TN & Yếu tố thay đổi & Các giá trị & Cấu hình cố định \\
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l X l l l@{}}
 \toprule
-TN & Chia dữ liệu (train / val / test) & Chuẩn hóa đầu vào & LR & Epoch / patience \\
+TN & Chia dữ liệu (train / val / test) & Input normalization & LR & Epoch / patience \\
 \midrule
 1 & 100 / 500 / 2000; ngẫu nhiên đều, data\_seed 12345 & min-max theo miền & $5\cdot10^{-3}$ & 2000 / 200 \\
 2 & 100 / 50 / 1000; phân tầng, có hai điểm biên, seed 2026 & z-score fit train & $5\cdot10^{-3}$ & 3000 / 400 \\
-3 & $N$ / 400 / 1000; lưới đều, gồm hai đầu mút & không chuẩn hóa & $1\cdot10^{-2}$ & 3000 / 300 \\
+3 & $N$ / 400 / 1000; lưới đều, gồm hai đầu mút & no normalization & $1\cdot10^{-2}$ & 3000 / 300 \\
 4 & 200 / 50 / 1000; ngẫu nhiên đều, seed 2026 & min-max fit train & $1\cdot10^{-3}$ & 2000 / 150 \\
 \bottomrule
 \end{tabularx}
@@ -63,8 +63,8 @@ TN & Chia dữ liệu (train / val / test) & Chuẩn hóa đầu vào & LR & Epo
 Do bốn thực nghiệm được triển khai độc lập, các siêu tham số nền không hoàn toàn
 giống nhau (Bảng~\ref{tab:setup}). Vì vậy báo cáo chỉ so sánh các cấu hình \emph{trong
 cùng một thực nghiệm}; không so sánh tuyệt đối sai số giữa các thực nghiệm khác nhau.
-Trong mỗi thực nghiệm, nguyên tắc một yếu tố thay đổi được giữ đúng: kiến trúc, hàm
-kích hoạt, số điểm dữ liệu hoặc dạng hàm.
+Trong mỗi thực nghiệm, nguyên tắc một yếu tố thay đổi được giữ đúng: kiến trúc,
+activation function, số điểm dữ liệu hoặc dạng hàm.
 
 \subsection{Khả năng tái lập}
 
@@ -72,7 +72,7 @@ Mỗi lần chạy ghi lại cấu hình đầy đủ, seed dữ liệu, seed m�
 và thiết bị trong \texttt{run\_manifest.json}; kết quả từng seed nằm trong
 \texttt{metrics\_per\_seed.csv}. Dữ liệu huấn luyện được sinh từ seed cố định theo
 từng thực nghiệm, nên năm seed mô hình dùng chung một tập dữ liệu và khác biệt giữa
-các seed phản ánh quá trình khởi tạo và tối ưu. Tập test không được dùng để chọn mô
-hình hay điều chỉnh siêu tham số. Các lệnh chạy lại được trình bày trong
-Phụ lục~\ref{app:chay-lai}; kiểm thử tự động kiểm tra hàm mục tiêu, dữ liệu, chuẩn
-hóa, mô hình, chỉ số và một lượt chạy end-to-end cho từng package.
+các seed phản ánh quá trình initialization và optimization. Tập test không được dùng
+để chọn mô hình hay điều chỉnh hyperparameter. Các lệnh chạy lại được trình bày trong
+Phụ lục~\ref{app:chay-lai}; kiểm thử tự động kiểm tra hàm mục tiêu, dữ liệu,
+normalization, mô hình, chỉ số và một lượt chạy end-to-end cho từng package.

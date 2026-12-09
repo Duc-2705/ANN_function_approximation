@@ -7,19 +7,19 @@ kết quả chính:
   \item \textbf{Kiến trúc (RQ1):} mạng $1\times64$ đạt RMSE $4{,}97\cdot10^{-3}$ --
         tốt nhất trong năm kiến trúc, tốt hơn mạng 8 neuron 3,8 lần và mạng 32 neuron
         1,15 lần. Tăng độ sâu lên $2\times32$ hoặc $3\times32$ không cải thiện, thậm
-        chí kém hơn dù có nhiều tham số hơn và dừng sớm hơn.
-  \item \textbf{Hàm kích hoạt (RQ2):} tanh có RMSE và Maximum Error tốt nhất; ReLU
-        hội tụ nhanh nhất (857 epoch so với khoảng 2937--2976) và có MAE thấp nhất
-        nhưng Max Error kém ổn định; sigmoid ổn định nhất giữa các seed nhưng chậm và
-        sai số biên lớn do bão hòa.
+        chí kém hơn dù có nhiều tham số hơn và được early stopping sớm hơn.
+  \item \textbf{Activation function (RQ2):} tanh có RMSE và Maximum Error tốt nhất;
+        ReLU có convergence nhanh nhất (857 epoch so với khoảng 2937--2976) và có MAE
+        thấp nhất nhưng Max Error kém ổn định; sigmoid ổn định nhất giữa các seed
+        nhưng chậm và sai số biên lớn do saturation.
   \item \textbf{Số điểm dữ liệu (RQ3):} với hàm trơn $\sin(x)$, tăng $N$ từ 20 lên
         500 chỉ thay đổi RMSE trong khoảng 8,8\%, nhỏ hơn hoặc tương đương phương sai
         giữa các seed; $N=500$ tốt nhất theo MAE/RMSE nhưng lại có Maximum Error lớn
         nhất.
   \item \textbf{Dạng hàm (RQ3):} $\sin(5x)/x$ khó hơn $\sin(x)$ khoảng 59 lần;
         $|x|$ có RMSE toàn miền nhỏ (2,72 lần $f_1$) nhưng sai số tập trung tại điểm
-        gấp khúc với tỉ lệ focus/outside bằng 3,97, phù hợp với giải thích thiên lệch
-        phổ của mạng neuron.
+        gấp khúc với tỉ lệ focus/outside bằng 3,97, phù hợp với giải thích spectral
+        bias của mạng neuron.
 \end{itemize}
 
 Nhìn chung, ANN xấp xỉ tốt hàm một biến khi hàm trơn và cấu hình đủ năng lực; khó
@@ -28,13 +28,13 @@ trúc quá nhỏ. Kết quả cũng cho thấy số tham số không phải thư
 lượng và lợi ích của dữ liệu phụ thuộc vào độ phức tạp của hàm.
 
 \textbf{Hạn chế.} Bốn thực nghiệm được triển khai độc lập nên khác nhau về seed, cách
-chia dữ liệu, chuẩn hóa, learning rate và số epoch (Bảng~\ref{tab:setup}); vì vậy chỉ
+chia dữ liệu, normalization, learning rate và số epoch (Bảng~\ref{tab:setup}); vì vậy chỉ
 so sánh trong từng thực nghiệm, không so sánh tuyệt đối giữa các thực nghiệm. Mỗi cấu
 hình chỉ dùng một hiện thực dữ liệu; số seed là 5 và chưa có kiểm định ý nghĩa thống
 kê; phạm vi giới hạn ở hàm một biến, mạng nhỏ và CPU. Thời gian huấn luyện bị ảnh
 hưởng bởi early stopping và phần cứng nên chỉ mang tính tương đối. Hướng tiếp theo
 gồm thống nhất giao thức giữa bốn thực nghiệm, tăng số seed và số hiện thực dữ liệu,
-tối ưu siêu tham số riêng, so sánh với spline, và khảo sát các kiến trúc phù hợp hàm
+hyperparameter tuning, so sánh với spline, và khảo sát các kiến trúc phù hợp hàm
 tần số cao.
 
 \textbf{Khai báo sử dụng công cụ AI.} Nhóm sử dụng Claude Code (Anthropic) để hỗ trợ
