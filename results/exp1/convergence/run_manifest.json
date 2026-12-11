@@ -1,0 +1,61 @@
+{
+  "experiment": "exp1_convergence_to_target",
+  "created_at": "2026-12-11T07:55:08",
+  "elapsed_sec": 642.3514207000117,
+  "target_rmse": 0.02,
+  "stable_epochs": 20,
+  "max_epochs": 3000,
+  "lr_grid": [
+    0.001,
+    0.005,
+    0.01,
+    0.02
+  ],
+  "tune_seeds": [
+    0,
+    1
+  ],
+  "final_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "architectures": [
+    "1x8",
+    "1x32",
+    "1x64",
+    "2x32",
+    "3x32"
+  ],
+  "data_config": {
+    "n_train": 100,
+    "n_val": 500,
+    "n_test": 2000,
+    "data_seed": 12345,
+    "sampling": "random",
+    "normalize_input": true
+  },
+  "batch_size": 32,
+  "activation": "tanh",
+  "weight_init": "xavier_uniform",
+  "device": "cpu",
+  "n_runs": 65,
+  "environment": {
+    "python": "3.11.9",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "outputs": [
+    "lr_sweep.csv",
+    "lr_selection.csv",
+    "convergence_per_seed.csv",
+    "convergence_summary.csv",
+    "summary_report.md",
+    "figures/"
+  ]
+}

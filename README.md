@@ -47,7 +47,8 @@ ANN_function_approximation/
 │   ├── train.py             # Adam, MSE, early stopping
 │   ├── evaluate.py          # MAE, RMSE, Maximum Error, gap
 │   ├── visualize.py         # Đồ thị hàm gốc, sai số, learning curve
-│   └── run_exp1.py          # CLI chạy 5 kiến trúc × 5 seed
+│   ├── run_exp1.py          # CLI chạy 5 kiến trúc × 5 seed
+│   └── run_convergence.py   # TN1 phụ: số epoch đến RMSE dev mục tiêu
 ├── exp2/                    # Thực nghiệm 2: activation function
 ├── exp3/                    # Thực nghiệm 3: số điểm huấn luyện
 ├── exp4/                    # Thực nghiệm 4: đặc điểm hàm
@@ -159,6 +160,20 @@ cũng cho kết quả tương đương.
 - Adam `lr = 1e-3`, batch 32, tối đa 2000 epoch, early stopping patience 150;
   seed 42--46; 15 lượt.
 - Kèm phân tích sai số theo vùng (focus/outside) và vị trí Maximum Error.
+
+### Thực nghiệm phụ của TN1: hội tụ đến RMSE dev mục tiêu (`exp1/run_convergence.py`)
+
+- Target RMSE dev = `0.02`, phải duy trì liên tục 20 epoch.
+- Quét learning rate `{0.001, 0.005, 0.01, 0.02}` cho từng kiến trúc với 2 seed,
+  chọn LR ổn định/nhanh nhất, sau đó chạy 5 seed.
+- Kết quả lưu trong `results/exp1/convergence/` (CSV, manifest, hình và
+  `summary_report.md`).
+
+```bash
+python exp1/run_convergence.py --target-rmse 0.02 --max-epochs 3000 \
+  --lr-grid 0.001 0.005 0.01 0.02 \
+  --tune-seeds 0 1 --final-seeds 0 1 2 3 4
+```
 
 ## Kiểm thử
 

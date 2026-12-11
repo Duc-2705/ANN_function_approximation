@@ -32,7 +32,8 @@ def evaluate_mse(
     model.eval()
     with torch.no_grad():
         pred = model(x.to(device)).reshape(-1)
-        return float(nn.functional.mse_loss(pred, y.to(device)).item())
+        target = y.to(device).reshape(-1)
+        return float(nn.functional.mse_loss(pred, target).item())
 
 
 def train_model(
